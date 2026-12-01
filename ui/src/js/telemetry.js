@@ -65,9 +65,9 @@ const OTLP_ENDPOINT =
     : `${globalThis.location.protocol}//${globalThis.location.hostname}:4318`);
 
 const SERVICE_NAME = "ui";
-const SERVICE_NAMESPACE = "banana-split";
+const SERVICE_NAMESPACE = "repartix";
 
-const PRODUCTION_HOST = "split.ludat.io";
+const PRODUCTION_HOSTS = ["split.ludat.io", "repartix.com.ar"];
 const NAMED_ENVIRONMENTS = ["dev", "stg"];
 
 function buildId() {
@@ -339,7 +339,7 @@ export function deploymentEnvironment(hostname) {
   if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname)) {
     return "local";
   }
-  if (hostname === PRODUCTION_HOST) {
+  if (PRODUCTION_HOSTS.includes(hostname)) {
     return "prod";
   }
   const label = hostname.split(".")[0].toLowerCase().replace(/[^a-z0-9-]/g, "-");

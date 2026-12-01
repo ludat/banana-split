@@ -374,7 +374,7 @@ callOpenRouterJson config systemPrompt userContent =
             bsResponse
             ( mconcat
                 [ header "Authorization" ("Bearer " <> Text.encodeUtf8 config.apiKey)
-                , header "HTTP-Referer" "https://split.ludat.io"
+                , header "HTTP-Referer" "https://repartix.com.ar"
                 , header "X-Title" "Repartix"
                 ]
             )

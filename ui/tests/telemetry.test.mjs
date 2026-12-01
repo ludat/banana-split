@@ -81,6 +81,7 @@ test("templatePath masks anything long or encoded, as a backstop", () => {
 // "production" también en un review app.
 test("deploymentEnvironment derives the environment from the hostname", () => {
   assert.equal(deploymentEnvironment("split.ludat.io"), "prod");
+  assert.equal(deploymentEnvironment("repartix.com.ar"), "prod");
   assert.equal(deploymentEnvironment("localhost"), "local");
   assert.equal(deploymentEnvironment("127.0.0.1"), "local");
 });
@@ -96,6 +97,7 @@ test("deploymentEnvironment treats private network addresses as local", () => {
 // saber qué ramas existen.
 test("deploymentEnvironment prefixes review apps", () => {
   assert.equal(deploymentEnvironment("lele.split.ludat.io"), "review-lele");
+  assert.equal(deploymentEnvironment("lele.repartix.com.ar"), "review-lele");
 });
 
 // `dev` y `stg` son ambientes con nombre propio, no reviews.
