@@ -1,7 +1,7 @@
 services:
   backend:
     image:
-      repository: ghcr.io/ludat/banana-split
+      repository: ghcr.io/ludat/repartix
       source:
         type: lexical
         pattern: '^$(branch_slug)-\d{8}-\d{6}$'

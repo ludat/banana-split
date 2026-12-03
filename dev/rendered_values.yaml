@@ -1,8 +1,8 @@
 services:
   backend:
     image:
-      repository: ghcr.io/ludat/banana-split
-      tag: 20261201-210800@sha256:f1bb1e6f8f400b6b78b976340b358b3f2bc79e52dabd68ec9d165c972dd213b8
+      repository: ghcr.io/ludat/repartix
+      tag: 20261203-035540
       source:
         type: lexical
         pattern: '^\d{8}-\d{6}$'
