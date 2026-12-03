@@ -14,6 +14,8 @@ services:
     dependencies: [pg]
     routes:
       - host: $(branch_slug).split.ludat.io
+        redirect:
+          host: $(branch_slug).repartix.com.ar
       - host: $(branch_slug).repartix.com.ar
 
 dependencies:

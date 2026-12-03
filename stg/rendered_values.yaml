@@ -16,6 +16,8 @@ services:
     dependencies: [pg]
     routes:
       - host: stg.split.ludat.io
+        redirect:
+          host: stg.repartix.com.ar
       - host: stg.repartix.com.ar
 
 dependencies:
