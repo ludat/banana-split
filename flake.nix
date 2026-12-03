@@ -211,7 +211,7 @@
             };
 
             docker = pkgs.dockerTools.buildImage {
-              name = "banana-split";
+              name = "repartix";
               tag = "latest";
               created = "now";
               copyToRoot = pkgs.buildEnv {

@@ -1,6 +1,6 @@
 services:
   app:
-    image: banana-split
+    image: repartix
     ports:
       - "8000:8000"
     depends_on:

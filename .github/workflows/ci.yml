@@ -54,11 +54,14 @@ jobs:
           fi
           echo "tag=$TAG" >> $GITHUB_OUTPUT
 
-          docker tag banana-split "ghcr.io/ludat/banana-split:$TAG"
-          docker push "ghcr.io/ludat/banana-split:$TAG"
+          docker tag repartix "ghcr.io/ludat/repartix:$TAG"
+          docker push "ghcr.io/ludat/repartix:$TAG"
+
+          docker tag repartix "ghcr.io/ludat/repartix:$GITHUB_SHA"
+          docker push "ghcr.io/ludat/repartix:$GITHUB_SHA"
 
       - name: Push latest tag
         if: github.ref == 'refs/heads/main'
         run: |
-          docker tag banana-split ghcr.io/ludat/banana-split:latest
-          docker push ghcr.io/ludat/banana-split:latest
+          docker tag repartix ghcr.io/ludat/repartix:latest
+          docker push ghcr.io/ludat/repartix:latest

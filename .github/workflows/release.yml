@@ -25,6 +25,6 @@ jobs:
 
       - name: Push image tag
         run: |
-          docker pull ghcr.io/ludat/banana-split:${{ github.sha }}
-          docker tag ghcr.io/ludat/banana-split:${{ github.sha }} ghcr.io/ludat/banana-split:${{ github.ref_name }}
-          docker push ghcr.io/ludat/banana-split:${{ github.ref_name }}
+          docker pull ghcr.io/ludat/repartix:${{ github.sha }}
+          docker tag ghcr.io/ludat/repartix:${{ github.sha }} ghcr.io/ludat/repartix:${{ github.ref_name }}
+          docker push ghcr.io/ludat/repartix:${{ github.ref_name }}

@@ -15,7 +15,7 @@ import Utils.Telemetry as Telemetry
 
 repositorio : String
 repositorio =
-    "https://github.com/ludat/banana-split"
+    "https://github.com/ludat/repartix"
 
 
 view : { onComenzar : msg } -> Html msg
