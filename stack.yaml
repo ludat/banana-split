@@ -1,0 +1,54 @@
+# Fuente única de verdad de las dependencias Haskell. `nix build` las lee de
+# acá y de `stack.yaml.lock` vía stacklock2nix (ver `flake.nix`), así que
+# cualquier cambio de versión se hace acá y en ningún otro lado.
+#
+# El snapshot tiene que usar el mismo GHC que `ghcVersion` en `flake.nix`
+# (hoy GHC 9.12.4): stack usa el GHC que provee el devShell de nix y nunca
+# instala uno propio, para que HLS y el resto de las herramientas coincidan.
+#
+# Es una nightly fijada a una fecha: es inmutable, así que es tan
+# reproducible como un LTS. Para actualizar, cambiar la fecha (y si cambia el
+# GHC, `ghcVersion` en `flake.nix`).
+snapshot: nightly-2026-12-04
+
+packages:
+  - .
+
+extra-deps:
+  # De Hackage, no están en el snapshot.
+  - OptDir-0.1.0
+  - safe-money-aeson-0.1.1
+  - bytestring-encoding-0.1.2.0
+
+  # La 1.0.0.0 de Hackage no compila (le falta ScopedTypeVariables y usa
+  # `BS.lines`). Está arreglado en 1.0.0.1, que todavía no se publicó; cuando
+  # salga, pasar a `hs-opentelemetry-instrumentation-ghc-metrics-1.0.0.1`.
+  - git: https://github.com/iand675/hs-opentelemetry.git
+    commit: 25f5b2d65744af384e06f61040e5c037d7cb8db9
+    subdirs:
+      - instrumentation/ghc-metrics
+
+  # MIP 0.2.1.0 no está publicado en Hackage.
+  - git: https://github.com/msakai/haskell-MIP.git
+    commit: 156a2cb75950b4f6d563457d7015440dbcff6fb9
+    subdirs:
+      - MIP
+
+  # Fork propio de conferer.
+  - git: https://github.com/ludat/conferer.git
+    commit: f41a53e6b43fae1fdc5e7687714bf66b4b03d286
+    subdirs:
+      - packages/conferer
+      - packages/warp
+
+# GHC viene de nix (devShell del flake). Stack no instala compiladores.
+system-ghc: true
+install-ghc: false
+
+# En NixOS stack activa su integración con nix por defecto; acá no la queremos
+# porque el entorno ya lo arma `nix develop` (direnv).
+nix:
+  enable: false
+
+# Ya sabemos que nix está en el PATH; es a propósito.
+notify-if-nix-on-path: false

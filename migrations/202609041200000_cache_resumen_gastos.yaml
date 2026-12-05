@@ -50,14 +50,14 @@ operations:
       name: idx_pagado_y_consumido_grupo_participante
       table: pagado_y_consumido_en_gasto
       columns:
-        grupo__id: {}
-        participante__id: {}
+        - column: grupo__id
+        - column: participante__id
 
   - create_index:
       name: idx_pagado_y_consumido_participante
       table: pagado_y_consumido_en_gasto
       columns:
-        participante__id: {}
+        - column: participante__id
 
   - add_column:
       table: pagos

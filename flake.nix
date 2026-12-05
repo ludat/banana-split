@@ -1,26 +1,16 @@
 {
-  description = "my project description";
+  description = "repartix";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    haskell-flake.url = "github:srid/haskell-flake";
-
-    MIP = {
-      url = "github:msakai/haskell-MIP";
-      flake = false;
-    };
-    conferer = {
-      url = "github:ludat/conferer";
-      flake = false;
-    };
-    hs-opentelemetry = {
-      url = "github:iand675/hs-opentelemetry";
-      flake = false;
-    };
-
-    # `hs-opentelemetry-api` necesita >= 0.4.1.1
-    thread-utils = {
-      url = "github:iand675/thread-utils";
+    # Arma el package set de Haskell a partir de `stack.yaml` y
+    # `stack.yaml.lock`, que son la única fuente de verdad de las dependencias.
+    stacklock2nix.url = "github:cdepillabout/stacklock2nix";
+    # Índice de Hackage (.cabal + hashes de los tarballs). El que trae nixpkgs
+    # suele ser más viejo que el snapshot de stack; tiene que cubrir todo lo
+    # que aparece en `stack.yaml.lock`.
+    all-cabal-hashes = {
+      url = "github:commercialhaskell/all-cabal-hashes/hackage";
       flake = false;
     };
   };
@@ -29,122 +19,123 @@
     inputs@{ flake-parts, self, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [ "x86_64-linux" ];
-      imports = [
-        inputs.haskell-flake.flakeModule
-      ];
       perSystem =
         {
           self',
           system,
           lib,
-          config,
           pkgs,
           ...
         }:
-        {
-          haskellProjects.default = {
-            basePackages = pkgs.haskellPackages;
-            projectRoot =
-              with lib.fileset;
-              toSource {
-                root = ./.;
-                fileset = unions [
-                  ./package.yaml
-                  ./src
-                  ./cabal.project
-                  ./repartix.cabal
-                  ./test
-                ];
+        let
+          # Tiene que ser el mismo GHC que el del snapshot de `stack.yaml`
+          # (nightly-2026-12-04 -> GHC 9.12.4). Stack no instala GHC: usa este, que es
+          # el mismo con el que están compilados HLS y fourmolu del devShell.
+          ghcVersion = "ghc9124";
+          baseHaskellPackages = pkgs.haskell.packages.${ghcVersion};
+
+          stacklock = pkgs.stacklock2nix {
+            stackYaml = ./stack.yaml;
+            baseHaskellPkgSet = baseHaskellPackages;
+            all-cabal-hashes = inputs.all-cabal-hashes;
+
+            # Del repo solo entra al build de Haskell lo que lo afecta, así
+            # tocar `ui/` o `migrations/` no recompila el backend.
+            localPkgFilter =
+              _defaultFilter: _pkgName: path: _type:
+              let
+                rel = lib.removePrefix (toString ./.) (toString path);
+              in
+              builtins.elem rel [
+                "/package.yaml"
+                "/repartix.cabal"
+                "/LICENSE"
+              ]
+              || lib.hasPrefix "/src" rel
+              || lib.hasPrefix "/test" rel;
+
+            additionalHaskellPkgSetOverrides =
+              hfinal: hprev: {
+                # No se corren los tests de ningún paquete, igual que hace
+                # stack con las dependencias. Los de las dependencias forman
+                # ciclos (base64-bytestring -> typed-process -> hint ->
+                # QuickCheck -> ... -> base64-bytestring) que terminan en
+                # "infinite recursion", y los de repartix necesitan postgres:
+                # corren en CI con `stack test`.
+                mkDerivation = args: hprev.mkDerivation (args // { doCheck = false; });
+
+                # stacklock2nix reemplaza cada paquete por la versión del
+                # snapshot, y con eso se pierden los arreglos por paquete de
+                # nixpkgs (pkgs/development/haskell-modules/configuration-nix.nix).
+                # Los que hacen falta se copian acá, idénticos a los de nixpkgs.
+                postgresql-libpq-configure = pkgs.haskell.lib.compose.overrideCabal (drv: {
+                  librarySystemDepends = (drv.librarySystemDepends or [ ]) ++ [ pkgs.libpq ];
+                  libraryToolDepends = (drv.libraryToolDepends or [ ]) ++ [ pkgs.libpq.pg_config ];
+                }) hprev.postgresql-libpq-configure;
               };
-
-            settings = {
-              repartix.check = false;
-            };
-
-            # Packages to add on top of `basePackages`, e.g. from Hackage
-            packages = {
-              MIP.source = inputs.MIP + /MIP;
-              conferer.source = inputs.conferer + /packages/conferer;
-              conferer-warp.source = inputs.conferer + /packages/warp;
-              jose.source = "0.12";
-
-              # Los mismos subdirectorios, y en el mismo commit, que el
-              # `source-repository-package` de `cabal.project`. Si se agrega uno
-              # en un lado, va también en el otro.
-              hs-opentelemetry-api.source = inputs.hs-opentelemetry + /api;
-              hs-opentelemetry-api-types.source = inputs.hs-opentelemetry + /api-types;
-              hs-opentelemetry-semantic-conventions.source = inputs.hs-opentelemetry + /semantic-conventions;
-              hs-opentelemetry-otlp.source = inputs.hs-opentelemetry + /otlp;
-              hs-opentelemetry-sdk.source = inputs.hs-opentelemetry + /sdk;
-              hs-opentelemetry-exporter-handle.source = inputs.hs-opentelemetry + /exporters/handle;
-              hs-opentelemetry-exporter-otlp.source = inputs.hs-opentelemetry + /exporters/otlp;
-              hs-opentelemetry-exporter-in-memory.source = inputs.hs-opentelemetry + /exporters/in-memory;
-              hs-opentelemetry-instrumentation-ghc-metrics.source =
-                inputs.hs-opentelemetry + /instrumentation/ghc-metrics;
-              hs-opentelemetry-propagator-b3.source = inputs.hs-opentelemetry + /propagators/b3;
-              hs-opentelemetry-propagator-datadog.source = inputs.hs-opentelemetry + /propagators/datadog;
-              hs-opentelemetry-propagator-jaeger.source = inputs.hs-opentelemetry + /propagators/jaeger;
-              hs-opentelemetry-propagator-w3c.source = inputs.hs-opentelemetry + /propagators/w3c;
-              hs-opentelemetry-propagator-xray.source = inputs.hs-opentelemetry + /propagators/xray;
-
-              # `hs-opentelemetry-api` usa la API de `Ref` de este paquete, que
-              # apareció en 0.4.1.1, pero declara `>= 0.3 && < 0.5`. Con ese
-              # bound el solver puede elegir 0.3.0.4 y la compilación de otel
-              # falla con "Variable not in scope: ensureRef" — un error que
-              # parece de otel y es de resolución.
-              #
-              # Va del repo y no como `source = "0.4.1.1"` porque esa versión es
-              # más nueva que el snapshot de `all-cabal-hashes` que trae nuestro
-              # nixpkgs, y pedirla por versión falla con
-              # "thread-utils-context.cabal: Not found in archive".
-              # `cabal.project` lo pinnea en el mismo commit.
-              thread-utils-context.source = inputs.thread-utils + /thread-utils-context;
-            };
-
-            # my-haskell-package development shell configuration
-            devShell = {
-              hlsCheck.enable = true;
-              tools =
-                hp:
-                with hp;
-                with pkgs;
-                {
-                  inherit
-                    kubernetes-helm
-                    kind
-                    cabal-gild
-                    process-compose
-                    zlib
-                    blas
-                    lapack
-                    cbc
-                    tesseract
-                    fourmolu
-                    glpk
-                    libpq
-                    mailpit
-                    ;
-                };
-            };
-
-            # What should haskell-flake add to flake outputs?
-            autoWire = [
-              "packages"
-              "apps"
-              "checks"
-            ]; # Wire all but the devShell
           };
 
+          repartixHaskellPackages = stacklock.pkgSet;
+
+          # Herramientas de desarrollo (HLS, fourmolu) compiladas con el mismo
+          # GHC que el proyecto. No las usa el build de producción.
+          toolsHaskellPackages = baseHaskellPackages.override (old: {
+            overrides = lib.composeExtensions (old.overrides or (_: _: { })) (
+              hfinal: hprev: {
+                # GHC 9.12.4 entra en pánico (GHC.Core.Subst) compilando
+                # `Development.IDE.Core.Shake` de ghcide con profiling, y por
+                # eso HLS para este GHC no está en el caché de nixpkgs. Sin
+                # profiling compila bien, y las herramientas no lo necesitan.
+                mkDerivation = args: hprev.mkDerivation (args // { enableLibraryProfiling = false; });
+              }
+            );
+          });
+        in
+        {
+          _module.args.pkgs = import inputs.nixpkgs {
+            inherit system;
+            overlays = [ inputs.stacklock2nix.overlay ];
+          };
+
+          checks.repartix = repartixHaskellPackages.repartix;
+
           devShells.default = pkgs.mkShell {
-            name = "my-haskell-package custom development shell";
+            name = "repartix";
             inputsFrom = [
-              config.haskellProjects.default.outputs.devShell
               self'.packages.elm-ui
               self'.packages.migrations
             ];
+            nativeBuildInputs = with pkgs; [
+              # GHC "pelado", sin paquetes: las dependencias las maneja stack.
+              baseHaskellPackages.ghc
+              stack
+              ghcid
+              hpack
+              toolsHaskellPackages.haskell-language-server
+              toolsHaskellPackages.fourmolu
+              pkgs.haskellPackages.cabal-gild
+              pkg-config
+
+              kubernetes-helm
+              kind
+              process-compose
+              cbc
+              tesseract
+              glpk
+              mailpit
+            ];
+            # Librerías nativas que linkean las dependencias de Haskell.
+            buildInputs = with pkgs; [
+              zlib
+              libpq
+              blas
+              lapack
+            ];
           };
+
           packages = {
-            default = pkgs.haskell.lib.justStaticExecutables self'.packages.repartix;
+            default = pkgs.haskell.lib.justStaticExecutables repartixHaskellPackages.repartix;
+            repartix = repartixHaskellPackages.repartix;
 
             elm-ui = pkgs.stdenv.mkDerivation {
               name = "repartix-elm";
@@ -155,6 +146,7 @@
                   root = ./ui;
                   fileset = unions [
                     ./ui/package.json
+                    ./ui/pnpm-workspace.yaml
                     ./ui/pnpm-lock.yaml
                     ./ui/.npmrc
 
@@ -169,7 +161,7 @@
                   ];
                 };
               nativeBuildInputs = with pkgs; [
-                nodePackages.pnpm
+                pnpm
                 nodejs
                 git
                 cacert

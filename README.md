@@ -11,29 +11,29 @@ pnpm start
 
 ## Instalación
 
-### Instalar ghcup 
+Todo el entorno (GHC, stack, HLS, fourmolu, librerías nativas, pnpm, pgroll)
+lo provee nix. Con [nix](https://nixos.org/download) y
+[direnv](https://direnv.net/) instalados:
 
 ```
-curl --proto '=https' --tlsv1.2 -sSf https://get-ghcup.haskell.org | sh
+direnv allow
 ```
 
-Con las preguntas que te haga aceptá todos los defaults (instalar stack,
-dejar que stack use ghcup para instalar ghc)
+(o, sin direnv, `nix develop` para entrar al shell).
 
-Una vez instalado ejecutamos ghcup con
+**No instalar GHC con ghcup ni dejar que stack lo instale**: stack está
+configurado con `system-ghc: true` / `install-ghc: false` y usa el GHC del
+shell de nix, que es el mismo con el que están compilados HLS y fourmolu.
 
-```
-ghcup tui
-```
+### Dependencias Haskell
 
-Ahí instalar la última version de HLS (actualmente 2.9.0.1)
-
-### Instalar librerías nativas
-
-```
-sudo apt install libglpk-dev libpq-dev
-
-```
+- `stack.yaml` + `stack.yaml.lock` son la única fuente de verdad de las
+  versiones. `nix build` las lee de ahí con
+  [stacklock2nix](https://github.com/cdepillabout/stacklock2nix).
+- `package.yaml` define el paquete; `repartix.cabal` se genera con `hpack`
+  (stack lo regenera solo) y se commitea, porque `nix build` lo necesita.
+- Si se cambia el snapshot de `stack.yaml`, tiene que usar el mismo GHC que
+  `ghcVersion` en `flake.nix`.
 
 ### Buildear el Backend
 
@@ -41,29 +41,13 @@ sudo apt install libglpk-dev libpq-dev
 stack build
 ```
 
-### Instalar pgroll (para las migraciones)
-
-Vamos a [la página de releases de pgroll](https://github.com/xataio/pgroll/releases)
-y nos descargamos el binario correspondiente. 
-Una vez descargado lo movemos a un lugar del PATH, por ejemplo en ubuntu:
-
-```
-sudo mv pgroll-linux_amd64 /usr/local/bin/pgroll
-```
-
-Verifiquemos que esté bien instalado con
-
-```
-pgroll --version
-```
-
 ### Correr las migraciones
 
 Para correr las migraciones corremos el comando:
 
 ```
-cabal run repartix -- migrations init
-cabal run repartix -- migrations migrate ./migrations
+stack run repartix -- migrations init
+stack run repartix -- migrations migrate ./migrations
 ```
 
 ### Correr la base de datos
@@ -74,19 +58,13 @@ docker-compose up
 
 ### Correr el Backend
 
-Primero vamos a necesitar instalar ghcid
-
-```
-stack install ghcid
-```
-
-Luego podremos correr el siguiente comando para tener hotreload
+Con hotreload:
 
 ```
 ghcid -c='stack repl' --run=':main' --warning
 ```
 
-En caso de no querer instalar ghcid (y perder el hotreload) podemos levantar el backend utilizando 
+Sin hotreload:
 
 ```
 stack run
@@ -101,3 +79,20 @@ pnpm install
 pnpm start
  ```
 
+
+## Licencia
+
+Copyright (C) 2024-2026 Lucas David Traverso
+
+Este programa es software libre: podés redistribuirlo y/o modificarlo bajo los
+términos de la [GNU Affero General Public License](LICENSE), versión 3
+únicamente (`AGPL-3.0-only`), tal como la publica la Free Software Foundation.
+
+En particular, si ofrecés una versión modificada de repartix como servicio a
+través de una red, tenés que poner a disposición de sus usuarios el código
+fuente completo de esa versión, bajo la misma licencia.
+
+Este programa se distribuye con la esperanza de que sea útil, pero SIN NINGUNA
+GARANTÍA; ni siquiera la garantía implícita de COMERCIABILIDAD o APTITUD PARA
+UN PROPÓSITO PARTICULAR. Ver el texto completo de la licencia en
+[LICENSE](LICENSE).
