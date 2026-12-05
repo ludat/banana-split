@@ -1,0 +1,17 @@
+# Configuración de pnpm (desde pnpm 11 ya no se lee el campo "pnpm" de
+# package.json).
+
+overrides:
+  # Lo usa elm-land para abrir el editor desde el overlay de errores del dev
+  # server (ver LAUNCH_EDITOR en process-compose.yaml).
+  launch-editor: 2.11.0
+
+# Dependencias a las que se les permite correr scripts de instalación. Desde
+# pnpm 12 los scripts sin aprobar hacen fallar `pnpm install`. Los de elm y
+# compañía bajan los binarios; sin el de `elm`, elm-test no funciona.
+allowBuilds:
+  '@lydell/elm': true
+  elm: true
+  elm-format: true
+  elm-json: true
+  esbuild: true

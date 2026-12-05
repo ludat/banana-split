@@ -123,7 +123,7 @@ spec = around conConexion $ do
       (conMemoria, leerSpans) <- conSpansEnMemoria telemetry
       conTransaccionDeLecturaRapida conMemoria conn $ do
         -- Tres filas sin necesitar datos: un VALUES de tres enteros.
-        _ <- runSelectReturningList $ select $ values_ [as_ @Int32 (val_ 1), as_ @Int32 (val_ 2), as_ @Int32 (val_ 3)]
+        _ <- runSelectReturningList $ select $ values_ (as_ @Int32 (val_ 1) :| [as_ @Int32 (val_ 2), as_ @Int32 (val_ 3)])
         -- Y una que no encuentra nada.
         unaQuery
 

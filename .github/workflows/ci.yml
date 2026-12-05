@@ -13,6 +13,13 @@ jobs:
 
       - name: Set up Nix
         uses: nixbuild/nix-quick-install-action@v34
+        with:
+          # Por defecto nix construye una derivación a la vez. Las ~270
+          # dependencias Haskell (que no están en ningún caché) son muchas
+          # derivaciones chicas: en paralelo aprovechan todos los núcleos.
+          nix_conf: |
+            max-jobs = auto
+            cores = 0
 
       - name: Restore and save Nix store
         uses: nix-community/cache-nix-action@v7

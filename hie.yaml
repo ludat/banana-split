@@ -1,0 +1,14 @@
+# HLS usa `stack repl`. Sin esto, HLS infiere un target por sublibrería
+# (`repartix:lib:http`, ...) que stack no acepta. `stack repl` sin target
+# carga la librería, las sublibrerías y el ejecutable juntos.
+cradle:
+  multi:
+    - path: "./src"
+      config:
+        cradle:
+          stack:
+    - path: "./test"
+      config:
+        cradle:
+          stack:
+            component: "repartix:test:spec"

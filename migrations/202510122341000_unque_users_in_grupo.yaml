@@ -4,5 +4,5 @@ operations:
       table: participantes
       unique: true
       columns:
-        grupo__id: {}
-        nombre: {}
+        - column: grupo__id
+        - column: nombre

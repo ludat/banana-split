@@ -23,7 +23,7 @@
     "inject": "elm-sideload install --always"
   },
   "author": "",
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "devDependencies": {
     "elm-review": "^2.13.5",
     "elm-sideload": "^1.0.2",
@@ -60,10 +60,5 @@
     "elm-land": "^0.20.1",
     "modern-normalize": "^3.0.1",
     "web-vitals": "^6.2.3"
-  },
-  "pnpm": {
-    "overrides": {
-      "launch-editor": "2.11.0"
-    }
   }
 }

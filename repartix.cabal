@@ -1,261 +1,693 @@
 cabal-version: 3.0
-name: repartix
-version: 0.1.0.0
-license: BSD-3-Clause
-build-type: Simple
 
-common base-settings
-  default-language: GHC2021
-  default-extensions:
-    DuplicateRecordFields
-    LambdaCase
-    LexicalNegation
-    NoImplicitPrelude
-    OverloadedRecordDot
-    OverloadedStrings
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
 
-  ghc-options:
-    -Wall
-    -Wcompat
-    -Widentities
-    -Wincomplete-record-updates
-    -Wincomplete-uni-patterns
-    -Wmissing-export-lists
-    -Wmissing-home-modules
-    -Wpartial-fields
-    -Wredundant-constraints
-
-  build-depends:
-    Decimal,
-    MIP,
-    aeson,
-    base,
-    base64-bytestring,
-    beam-core,
-    beam-postgres,
-    bytestring,
-    conferer,
-    conferer-warp,
-    containers,
-    directory,
-    elm-bridge,
-    file-embed,
-    filepath,
-    hs-opentelemetry-api,
-    hs-opentelemetry-instrumentation-ghc-metrics,
-    hs-opentelemetry-sdk,
-    http-api-data,
-    http-client,
-    http-client-tls,
-    http-media,
-    http-types,
-    jose,
-    katip,
-    mime-mail,
-    mtl,
-    postgresql-simple,
-    pretty-simple,
-    process,
-    protolude,
-    random,
-    req,
-    resource-pool,
-    safe-money,
-    safe-money-aeson,
-    scientific,
-    servant,
-    servant-elm,
-    servant-foreign,
-    servant-server,
-    template-haskell,
-    unliftio-core,
-    smtp-mail,
-    string-conversions,
-    string-interpolate,
-    temporary,
-    text,
-    time,
-    ulid,
-    unix,
-    unordered-containers,
-    wai,
-    wai-app-static,
-    wai-extra,
-    warp,
-
-common threaded-rts
-  ghc-options:
-    -threaded
-    -rtsopts
-    "-with-rtsopts=-N -T"
+name:           repartix
+version:        0.1.0.0
+license:        AGPL-3.0-only
+license-file:   LICENSE
+build-type:     Simple
 
 library
-  import: base-settings
-  hs-source-dirs: src/core/
   exposed-modules:
-    Repartix
-    Repartix.AccionDeRepartija
-    Repartix.Core
-    Repartix.Deudas
-    Repartix.Email
-    Repartix.Monto
-    Repartix.Moneda
-    Repartix.Netos
-    Repartix.Participante
-    Repartix.Ponderaciones
-    Repartix.PorParticipante
-    Repartix.Repartija
-    Repartix.TasaDeCambio
-    Repartix.TestUtils
-    Repartix.ULID
-    Repartix.User
-    Preludat
-
+      Preludat
+      Repartix
+      Repartix.AccionDeRepartija
+      Repartix.Core
+      Repartix.Deudas
+      Repartix.Email
+      Repartix.Moneda
+      Repartix.Monto
+      Repartix.Netos
+      Repartix.Participante
+      Repartix.Ponderaciones
+      Repartix.PorParticipante
+      Repartix.Repartija
+      Repartix.TasaDeCambio
+      Repartix.TestUtils
+      Repartix.ULID
+      Repartix.User
+  hs-source-dirs:
+      src/core
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
-    repartix:telemetry,
-
-library telemetry
-  import: base-settings
-  hs-source-dirs: src/telemetry/
-  exposed-modules:
-    Repartix.Telemetry
-    Repartix.Telemetry.Scribe
+      Decimal
+    , MIP
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , conferer
+    , conferer-warp
+    , containers
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , random
+    , repartix:telemetry
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+  default-language: GHC2021
 
 library database
-  import: base-settings
-  hs-source-dirs: src/database/
   exposed-modules:
-    Repartix.Persistence
-    Repartix.Persistence.Migration_2026_05_26_FixDates
-    Repartix.Persistence.Pg
-    Repartix.Persistence.ResumenGuardado
-    Repartix.Persistence.Schema
-    Repartix.Persistence.UbicacionDeRepartija
-    Repartix.PgRoll
-
+      Repartix.Persistence
+      Repartix.Persistence.Migration_2026_05_26_FixDates
+      Repartix.Persistence.Pg
+      Repartix.Persistence.ResumenGuardado
+      Repartix.Persistence.Schema
+      Repartix.Persistence.UbicacionDeRepartija
+      Repartix.PgRoll
+  hs-source-dirs:
+      src/database
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
-    repartix,
-    repartix:telemetry,
-
-library receipts
-  import: base-settings
-  hs-source-dirs: src/receipts/
-  other-modules:
-    Repartix.Receipts.OpenRouter
-    Repartix.Receipts.Tesseract
-    Repartix.Receipts.Types
-
-  exposed-modules:
-    Repartix.Receipts
-
-  build-depends:
-    repartix,
-    repartix:telemetry,
+      Decimal
+    , MIP
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , conferer
+    , conferer-warp
+    , containers
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , random
+    , repartix
+    , repartix:telemetry
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+  default-language: GHC2021
 
 library elm
-  import: base-settings
-  hs-source-dirs: src/elm/
   exposed-modules:
-    Repartix.Elm
-
+      Repartix.Elm
+  hs-source-dirs:
+      src/elm
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
-    repartix,
-    repartix:http,
+      Decimal
+    , MIP
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , conferer
+    , conferer-warp
+    , containers
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , random
+    , repartix
+    , repartix:http
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+  default-language: GHC2021
 
 library http
-  import: base-settings
-  hs-source-dirs: src/http/
   exposed-modules:
-    RunServer
-    Site.Api
-    Site.Auth
-    Site.Config
-    Site.Frontend
-    Site.Handler.Auth
-    Site.Handler.Frontend
-    Site.Handler.Grupos
-    Site.Handler.InboundEmail
-    Site.Handler.Pagos
-    Site.Handler.Receipt
-    Site.Handler.Repartijas
-    Site.Handler.Transferencias
-    Site.Handler.Utils
-    Site.Mailer
-    Site.Server
-    Site.Telemetry
-    Site.Types
-
+      RunServer
+      Site.Api
+      Site.Auth
+      Site.Config
+      Site.Frontend
+      Site.Handler.Auth
+      Site.Handler.Frontend
+      Site.Handler.Grupos
+      Site.Handler.InboundEmail
+      Site.Handler.Pagos
+      Site.Handler.Receipt
+      Site.Handler.Repartijas
+      Site.Handler.Transferencias
+      Site.Handler.Utils
+      Site.Mailer
+      Site.Server
+      Site.Telemetry
+      Site.Types
+  hs-source-dirs:
+      src/http
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
   build-depends:
-    repartix,
-    repartix:database,
-    repartix:receipts,
-    repartix:telemetry,
-    case-insensitive,
-    cookie,
-    crypton,
-    jose,
-    lens,
-    memory,
-    random,
-    xmlhtml,
+      Decimal
+    , MIP
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , case-insensitive
+    , conferer
+    , conferer-warp
+    , containers
+    , cookie
+    , crypton
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , lens
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , ram
+    , random
+    , repartix
+    , repartix:database
+    , repartix:receipts
+    , repartix:telemetry
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+    , xmlhtml
+  default-language: GHC2021
+
+library receipts
+  exposed-modules:
+      Repartix.Receipts
+  other-modules:
+      Repartix.Receipts.OpenRouter
+      Repartix.Receipts.Tesseract
+      Repartix.Receipts.Types
+  hs-source-dirs:
+      src/receipts
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  build-depends:
+      Decimal
+    , MIP
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , conferer
+    , conferer-warp
+    , containers
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , random
+    , repartix
+    , repartix:telemetry
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+  default-language: GHC2021
+
+library telemetry
+  exposed-modules:
+      Repartix.Telemetry
+      Repartix.Telemetry.Scribe
+  hs-source-dirs:
+      src/telemetry
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  build-depends:
+      Decimal
+    , MIP
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , conferer
+    , conferer-warp
+    , containers
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , random
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+  default-language: GHC2021
 
 executable repartix
-  import: base-settings, threaded-rts
-  hs-source-dirs: src/executable/
   main-is: Main.hs
   other-modules:
-    AppRunner
-
+      AppRunner
+  hs-source-dirs:
+      src/executable
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts "-with-rtsopts=-N -T"
   build-depends:
-    repartix:database,
-    repartix:elm,
-    repartix:http,
-    repartix:telemetry,
+      Decimal
+    , MIP
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , conferer
+    , conferer-warp
+    , containers
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , random
+    , repartix:database
+    , repartix:elm
+    , repartix:http
+    , repartix:telemetry
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+  default-language: GHC2021
 
 test-suite spec
-  import: base-settings, threaded-rts
   type: exitcode-stdio-1.0
-  hs-source-dirs: test
   main-is: Spec.hs
   other-modules:
-    Repartix.AccionDeRepartijaSpec
-    Repartix.CambiosDeClaimsSpec
-    Repartix.Deudas.TelemetriaSpec
-    Repartix.DeudasSpec
-    Repartix.EstabilidadSpec
-    Repartix.MonedaSpec
-    Repartix.TelemetrySpec
-    Repartix.Telemetry.QueryTracingSpec
-    Repartix.Telemetry.ScribeSpec
-    Repartix.Persistence.GrupoSpec
-    Repartix.Persistence.LoginAttemptsSpec
-    Repartix.Persistence.PagosSpec
-    Integracion.PgSpec
-    Repartix.Persistence.SpecHook
-    Repartix.Persistence.TasasDeCambioSpec
-    Repartix.Persistence.TransferenciasSpec
-    Repartix.RepartijaSpec
-    Repartix.ResumenGuardadoSpec
-    Repartix.TasaDeCambioSpec
-    RepartixSpec
-    Integracion.ConcurrenciaSpec
-    Site.AuthSpec
-    Site.FrontendSpec
-    Site.Handler.InboundEmailSpec
-    Site.TelemetrySpec
-    TestRunner
-
+      Integracion.ConcurrenciaSpec
+      Integracion.PgSpec
+      Repartix.AccionDeRepartijaSpec
+      Repartix.CambiosDeClaimsSpec
+      Repartix.Deudas.TelemetriaSpec
+      Repartix.DeudasSpec
+      Repartix.EstabilidadSpec
+      Repartix.MonedaSpec
+      Repartix.Persistence.GrupoSpec
+      Repartix.Persistence.LoginAttemptsSpec
+      Repartix.Persistence.PagosSpec
+      Repartix.Persistence.SpecHook
+      Repartix.Persistence.TasasDeCambioSpec
+      Repartix.Persistence.TransferenciasSpec
+      Repartix.RepartijaSpec
+      Repartix.ResumenGuardadoSpec
+      Repartix.TasaDeCambioSpec
+      Repartix.Telemetry.QueryTracingSpec
+      Repartix.Telemetry.ScribeSpec
+      Repartix.TelemetrySpec
+      RepartixSpec
+      Site.AuthSpec
+      Site.FrontendSpec
+      Site.Handler.InboundEmailSpec
+      Site.TelemetrySpec
+      TestRunner
+  hs-source-dirs:
+      test
+  default-extensions:
+      DuplicateRecordFields
+      LambdaCase
+      LexicalNegation
+      NoImplicitPrelude
+      OverloadedRecordDot
+      OverloadedStrings
+  ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts "-with-rtsopts=-N -T"
+  build-tool-depends:
+      hspec-discover:hspec-discover
   build-depends:
-    QuickCheck,
-    repartix,
-    repartix:database,
-    repartix:http,
-    repartix:receipts,
-    repartix:telemetry,
-    hs-opentelemetry-exporter-in-memory,
-    hspec,
-    lens,
-    vector,
-    xmlhtml,
-
-  build-tool-depends: hspec-discover:hspec-discover
+      Decimal
+    , MIP
+    , QuickCheck
+    , aeson
+    , base
+    , base64-bytestring
+    , beam-core
+    , beam-postgres
+    , bytestring
+    , conferer
+    , conferer-warp
+    , containers
+    , directory
+    , elm-bridge
+    , file-embed
+    , filepath
+    , hs-opentelemetry-api
+    , hs-opentelemetry-exporter-in-memory
+    , hs-opentelemetry-instrumentation-ghc-metrics
+    , hs-opentelemetry-sdk
+    , hspec
+    , http-api-data
+    , http-client
+    , http-client-tls
+    , http-media
+    , http-types
+    , jose
+    , katip
+    , lens
+    , mime-mail
+    , mtl
+    , postgresql-simple
+    , pretty-simple
+    , process
+    , protolude
+    , random
+    , repartix
+    , repartix:database
+    , repartix:http
+    , repartix:receipts
+    , repartix:telemetry
+    , req
+    , resource-pool
+    , safe-money
+    , safe-money-aeson
+    , scientific
+    , servant
+    , servant-elm
+    , servant-foreign
+    , servant-server
+    , smtp-mail
+    , string-conversions
+    , string-interpolate
+    , template-haskell
+    , temporary
+    , text
+    , time
+    , ulid
+    , unix
+    , unliftio-core
+    , unordered-containers
+    , vector
+    , wai
+    , wai-app-static
+    , wai-extra
+    , warp
+    , xmlhtml
+  default-language: GHC2021
