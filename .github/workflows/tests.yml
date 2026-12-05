@@ -33,10 +33,26 @@ jobs:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/*.nix', '**/flake.lock') }}
           restore-prefixes-first-match: nix-${{ runner.os }}-
 
+      - name: Restore and save stack cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.stack
+            .stack-work
+          key: stack-${{ runner.os }}-${{ hashFiles('stack.yaml', 'stack.yaml.lock', 'package.yaml', 'flake.lock') }}
+          restore-keys: |
+            stack-${{ runner.os }}-
+
+      # `nix build` (stacklock2nix) lee el .cabal commiteado, así que tiene que
+      # estar al día con `package.yaml`.
+      - name: Verify repartix.cabal is up to date
+        run: |
+          nix develop --command hpack --force
+          git diff --exit-code repartix.cabal
+
       - name: Run Haskell tests
         run: |
-          nix develop --command cabal update
-          nix develop --command cabal test --test-show-details=always
+          nix develop --command stack test
 
       - name: Verify Haskell
         run: |

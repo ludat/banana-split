@@ -1,51 +1,13 @@
 spec-version: 0.36.0
 name: repartix
 version: 0.1.0.0
-
-dependencies:
-  - base
-  - protolude
-  - aeson
-  - bytestring
-  - conferer
-  - containers
-  - elm-bridge
-  - file-embed
-  - glpk-hs
-  - hmatrix
-  - hmatrix-glpk
-  - http-api-data
-  - http-media
-  - http-types
-  - mtl
-  # - optics
-  - pretty-simple
-  - process
-  - random
-  - resource-pool
-  - safe-money
-  - safe-money-aeson
-  - beam-core
-  - beam-postgres
-  - postgresql-simple
-  - servant
-  - servant-elm
-  - servant-server
-  - string-conversions
-  - string-interpolate
-  - text
-  - time
-  - ulid
-  - unix
-  - unordered-containers
-  - wai
-  - wai-app-static
-  - wai-extra
-  - warp
+license: AGPL-3.0-only
+license-file: LICENSE
 
 language: GHC2021
 
 default-extensions:
+  - DuplicateRecordFields
   - LambdaCase
   - LexicalNegation
   - NoImplicitPrelude
@@ -63,29 +25,146 @@ ghc-options:
   - -Wpartial-fields
   - -Wredundant-constraints
 
+# Dependencias compartidas por todos los componentes (lo que antes era el
+# `common base-settings` del .cabal).
+dependencies:
+  - Decimal
+  - MIP
+  - aeson
+  - base
+  - base64-bytestring
+  - beam-core
+  - beam-postgres
+  - bytestring
+  - conferer
+  - conferer-warp
+  - containers
+  - directory
+  - elm-bridge
+  - file-embed
+  - filepath
+  - hs-opentelemetry-api
+  - hs-opentelemetry-instrumentation-ghc-metrics
+  - hs-opentelemetry-sdk
+  - http-api-data
+  - http-client
+  - http-client-tls
+  - http-media
+  - http-types
+  - jose
+  - katip
+  - mime-mail
+  - mtl
+  - postgresql-simple
+  - pretty-simple
+  - process
+  - protolude
+  - random
+  - req
+  - resource-pool
+  - safe-money
+  - safe-money-aeson
+  - scientific
+  - servant
+  - servant-elm
+  - servant-foreign
+  - servant-server
+  - smtp-mail
+  - string-conversions
+  - string-interpolate
+  - template-haskell
+  - temporary
+  - text
+  - time
+  - ulid
+  - unix
+  - unliftio-core
+  - unordered-containers
+  - wai
+  - wai-app-static
+  - wai-extra
+  - warp
+
+# Lo que antes era el `common threaded-rts`.
+_threaded-rts: &threaded-rts
+  - -threaded
+  - -rtsopts
+  - '"-with-rtsopts=-N -T"'
+
 library:
-  source-dirs: src
+  source-dirs: src/core
+  dependencies:
+    - repartix:telemetry
+
+internal-libraries:
+  telemetry:
+    source-dirs: src/telemetry
+
+  database:
+    source-dirs: src/database
+    dependencies:
+      - repartix
+      - repartix:telemetry
+
+  receipts:
+    source-dirs: src/receipts
+    exposed-modules:
+      - Repartix.Receipts
+    other-modules:
+      - Repartix.Receipts.OpenRouter
+      - Repartix.Receipts.Tesseract
+      - Repartix.Receipts.Types
+    dependencies:
+      - repartix
+      - repartix:telemetry
+
+  elm:
+    source-dirs: src/elm
+    dependencies:
+      - repartix
+      - repartix:http
+
+  http:
+    source-dirs: src/http
+    dependencies:
+      - repartix
+      - repartix:database
+      - repartix:receipts
+      - repartix:telemetry
+      - case-insensitive
+      - cookie
+      - crypton
+      - lens
+      - ram
+      - xmlhtml
 
 executables:
   repartix:
-    source-dirs: app
+    source-dirs: src/executable
     main: Main.hs
+    ghc-options: *threaded-rts
     dependencies:
-      - repartix
-    ghc-options:
-      - -threaded
-      - -rtsopts
-      - -with-rtsopts=-N
+      - repartix:database
+      - repartix:elm
+      - repartix:http
+      - repartix:telemetry
 
 tests:
   spec:
     source-dirs: test
     main: Spec.hs
+    ghc-options: *threaded-rts
+    build-tools:
+      - hspec-discover
     dependencies:
-      - repartix
-      - hspec
       - QuickCheck
-    ghc-options:
-      - -threaded
-      - -rtsopts
-      - -with-rtsopts=-N
+      - repartix
+      - repartix:database
+      - repartix:http
+      - repartix:receipts
+      - repartix:telemetry
+      - hs-opentelemetry-exporter-in-memory
+      - hspec
+      - lens
+      - vector
+      - xmlhtml

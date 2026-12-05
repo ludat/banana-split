@@ -3,7 +3,7 @@ version: "0.5"
 processes:
   backend: &backend
     command: |
-      ghcid --command='cabal repl --enable-multi-repl exe:repartix lib:repartix' --reload=./config --run=Main.main --warnings
+      ghcid --command='stack repl' --reload=./config --run=Main.main --warnings
     environment:
     - REPARTIX_LOG_CONSOLE=true
     - OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
@@ -21,7 +21,7 @@ processes:
   tests:
     disabled: true
     command: |
-      ghcid --command='cabal repl --enable-multi-repl test:spec lib:repartix' --reload=./config --run=Main.main --warnings
+      ghcid --command='stack repl repartix:test:spec' --reload=./config --run=Main.main --warnings
     is_tty: true
   frontend:
     command: pnpm start
@@ -42,9 +42,9 @@ processes:
         port: 1234
   migrations:
     command: |
-      cabal run repartix -- migrations init
-      cabal run repartix -- migrations rollback || true
-      cabal run repartix -- migrations migrate ./migrations
+      stack run repartix -- migrations init
+      stack run repartix -- migrations rollback || true
+      stack run repartix -- migrations migrate ./migrations
     availability:
       restart: on_failure
     depends_on:

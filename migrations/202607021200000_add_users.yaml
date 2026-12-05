@@ -46,5 +46,5 @@ operations:
       name: idx_login_attempts_email_created_at
       table: login_attempts
       columns:
-        email: {}
-        created_at: {}
+        - column: email
+        - column: created_at
